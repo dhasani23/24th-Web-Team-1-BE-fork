@@ -8,5 +8,10 @@ tasks.getByName("jar") {
 
 dependencies {
     /** aws - s3 */
-    implementation("com.amazonaws:aws-java-sdk-s3:${DependencyVersion.AWS_SDK}")
+    implementation("software.amazon.awssdk:s3:${DependencyVersion.AWS_SDK_V2}")
+    implementation("software.amazon.awssdk:s3-transfer-manager:${DependencyVersion.AWS_SDK_V2}")
+    implementation("software.amazon.awssdk:auth:${DependencyVersion.AWS_SDK_V2}")
+
+    /** Apache HTTP Client for ContentType */
+    implementation("org.apache.httpcomponents:httpclient:4.5.14")
 }

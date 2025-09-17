@@ -1,34 +1,33 @@
 package storage.document.client.dto
 
-import com.amazonaws.HttpMethod
-import com.amazonaws.services.s3.model.DeleteObjectRequest
-import com.amazonaws.services.s3.model.GeneratePresignedUrlRequest
-import com.amazonaws.services.s3.model.ObjectMetadata
-import com.amazonaws.services.s3.model.PutObjectRequest
 import org.apache.http.entity.ContentType
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest
+import software.amazon.awssdk.services.s3.model.GetObjectRequest
+import software.amazon.awssdk.services.s3.model.PutObjectRequest
 import java.io.InputStream
 
-fun DocumentGetPreSignedObjectUrlArgs.toS3Args(): GeneratePresignedUrlRequest =
-    GeneratePresignedUrlRequest(
-        this.bucket,
-        this.imagePath,
-        HttpMethod.valueOf(this.method),
-    )
+fun DocumentGetPreSignedObjectUrlArgs.toS3GetObjectRequest(): GetObjectRequest =
+    GetObjectRequest
+        .builder()
+        .bucket(this.bucket)
+        .key(this.imagePath)
+        .build()
 
-fun DocumentRemoveObjectArgs.toS3Args(): DeleteObjectRequest = DeleteObjectRequest(this.bucket, this.imagePath)
+fun DocumentRemoveObjectArgs.toS3DeleteObjectRequest(): DeleteObjectRequest =
+    DeleteObjectRequest
+        .builder()
+        .bucket(this.bucket)
+        .key(this.imagePath)
+        .build()
 
-fun DocumentPutObjectArgs.toS3Args(): PutObjectRequest {
-    val objectSize = this.objectSize
-    return PutObjectRequest(
-        this.bucket,
-        this.imagePath,
-        this.stream,
-        ObjectMetadata().apply {
-            contentType = this.contentType
-            contentLength = objectSize
-        },
-    )
-}
+fun DocumentPutObjectArgs.toS3PutObjectRequest(): PutObjectRequest =
+    PutObjectRequest
+        .builder()
+        .bucket(this.bucket)
+        .key(this.imagePath)
+        .contentType(this.contentType.toString())
+        .contentLength(this.objectSize)
+        .build()
 
 data class DocumentGetPreSignedObjectUrlArgs(
     val bucket: String,

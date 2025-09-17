@@ -1,12 +1,14 @@
 package storage.image.config
 
-import com.amazonaws.services.s3.AmazonS3Client
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.ApplicationListener
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.event.ContextRefreshedEvent
+import software.amazon.awssdk.services.s3.S3Client
+import software.amazon.awssdk.services.s3.model.CreateBucketRequest
+import software.amazon.awssdk.services.s3.model.ListBucketsRequest
 import storage.image.GetPreSignedImageUrlProvider
 import storage.image.PutImageProvider
 import storage.image.RemoveImageProvider
@@ -30,22 +32,22 @@ class S3ImageStoreConfig(
         const val S3_REMOVE_IMAGE_PROVIDER = ImageStorageConfig.BEAN_NAME_PREFIX + "S3RemoveImageProvider"
     }
 
-    private var client: AmazonS3Client? = null
+    private var client: S3Client? = null
 
     override fun onApplicationEvent(event: ContextRefreshedEvent) {
         client?.let { client ->
-            client.listBuckets().let { buckets ->
-                if (buckets.none { it.name == bucket }) {
-                    client.createBucket(bucket)
-                    log.info { "Create bucket $bucket" }
-                }
+            val buckets = client.listBuckets(ListBucketsRequest.builder().build())
+            if (buckets.buckets().none { it.name() == bucket }) {
+                client.createBucket(CreateBucketRequest.builder().bucket(bucket).build())
+                log.info { "Create bucket $bucket" }
+            } else {
                 log.info { "Bucket $bucket already exists" }
             }
         }
     }
 
     @Bean(name = [S3_IMAGE_STORE_CLIENT])
-    fun s3ImageStoreClient(s3StorageClient: AmazonS3Client): ImageStoreClient {
+    fun s3ImageStoreClient(s3StorageClient: S3Client): ImageStoreClient {
         client = s3StorageClient
         return S3ImageStoreClient(client!!, region)
     }

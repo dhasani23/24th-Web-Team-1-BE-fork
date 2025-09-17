@@ -1,35 +1,33 @@
 package storage.image.client.dto
 
-import com.amazonaws.HttpMethod
-import com.amazonaws.services.s3.model.DeleteObjectRequest
-import com.amazonaws.services.s3.model.GeneratePresignedUrlRequest
-import com.amazonaws.services.s3.model.ObjectMetadata
-import com.amazonaws.services.s3.model.PutObjectRequest
 import org.apache.http.entity.ContentType
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest
+import software.amazon.awssdk.services.s3.model.GetObjectRequest
+import software.amazon.awssdk.services.s3.model.PutObjectRequest
 import java.io.InputStream
 
-fun ImageGetPreSignedObjectUrlArgs.toS3Args(): GeneratePresignedUrlRequest =
-    GeneratePresignedUrlRequest(
-        this.bucket,
-        this.imagePath,
-        HttpMethod.valueOf(this.method),
-    )
+fun ImageGetPreSignedObjectUrlArgs.toS3GetObjectRequest(): GetObjectRequest =
+    GetObjectRequest
+        .builder()
+        .bucket(this.bucket)
+        .key(this.imagePath)
+        .build()
 
-fun ImageRemoveObjectArgs.toS3Args(): DeleteObjectRequest = DeleteObjectRequest(this.bucket, this.imagePath)
+fun ImageRemoveObjectArgs.toS3DeleteObjectRequest(): DeleteObjectRequest =
+    DeleteObjectRequest
+        .builder()
+        .bucket(this.bucket)
+        .key(this.imagePath)
+        .build()
 
-fun ImagePutObjectArgs.toS3Args(): PutObjectRequest {
-    val objectSize = this.objectSize
-    val contentType = this.contentType.toString()
-    return PutObjectRequest(
-        this.bucket,
-        this.imagePath,
-        this.stream,
-        ObjectMetadata().apply {
-            this.contentType = contentType
-            this.contentLength = objectSize
-        },
-    )
-}
+fun ImagePutObjectArgs.toS3PutObjectRequest(): PutObjectRequest =
+    PutObjectRequest
+        .builder()
+        .bucket(this.bucket)
+        .key(this.imagePath)
+        .contentType(this.contentType.toString())
+        .contentLength(this.objectSize)
+        .build()
 
 data class ImageGetPreSignedObjectUrlArgs(
     val bucket: String,

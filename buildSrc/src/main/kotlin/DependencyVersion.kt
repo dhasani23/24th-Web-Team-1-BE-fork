@@ -52,8 +52,10 @@ object DependencyVersion {
     const val MINIO = "8.5.5"
 
     /** aws */
-    const val AWS_SDK = "1.12.220"
-    const val AWS_SES = "1.12.765"
+    const val AWS_SDK = "1.12.220" // Legacy v1 SDK
+    const val AWS_SDK_V2 = "2.25.1" // New AWS SDK v2
+    const val AWS_SES = "1.12.765" // Legacy v1 SDK
+    const val AWS_SES_V2 = "2.25.1" // New AWS SDK v2 SES
     const val AWS_SQS = "3.0.1"
 
     /** commonmark */
